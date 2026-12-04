@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Surprise From Your Seniors</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#FFF7ED;color:#1f2937}
+.topbar{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:rgba(255,255,255,.94);border-bottom:1px solid #fde68a}
+.logo{font-weight:900;font-size:16px}.logo span{color:#ea580c}
+.music-pill{display:flex;gap:8px;align-items:center;background:#111827;color:#fff;padding:8px 12px;border-radius:999px;font-size:13px}
+.music-pill button{background:#facc15;border:0;padding:6px 10px;border-radius:999px;font-weight:800;cursor:pointer}
+.hero{padding:110px 20px 30px;text-align:center;background:linear-gradient(180deg,#fef08a,#fff7ed)}
+.badge{display:inline-block;background:#111827;color:#fff;padding:7px 14px;border-radius:999px;font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+.hero h1{font-size:clamp(36px,7vw,64px);line-height:.95;margin:18px 0 12px;font-weight:950;letter-spacing:-.03em}
+.hero h1 em{font-style:normal;color:#ea580c}
+.hero p{max-width:620px;margin:0 auto;color:#4b5563;font-size:17px;line-height:1.6}
+.btn{border:0;cursor:pointer;padding:14px 22px;border-radius:999px;font-weight:800;font-size:16px}
+.btn-primary{background:#ea580c;color:#fff}
+.btn-ghost{background:#fff;border:2px solid #111827}
+.music-box{max-width:720px;margin:18px auto 0;background:#111827;color:#fff;border-radius:20px;padding:18px;text-align:left}
+.music-box h3{font-size:18px}.music-box p{color:#d1d5db;font-size:14px;line-height:1.5;margin:6px 0 12px}
+.music-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.file-label{background:#facc15;color:#111827;padding:11px 16px;border-radius:999px;font-weight:800;cursor:pointer;font-size:14px}
+.file-label input{display:none}
+.now-playing{font-size:13px;background:#1f2937;padding:8px 12px;border-radius:999px}.now-playing b{color:#facc15}
+.small{font-size:12px;color:#9ca3af;margin-top:10px;line-height:1.5}
+.section{max-width:1000px;margin:0 auto;padding:36px 20px}
+.section h2{font-size:30px}
+.section h2+p{color:#6b7280;margin:10px 0 20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.card{background:#fff;border:2px solid #111827;border-radius:20px;padding:20px;box-shadow:6px 6px 0 #111827;cursor:pointer}
+.card .emoji{font-size:32px}.card h3{margin:10px 0 8px;font-size:19px}.card p{color:#4b5563;line-height:1.6;font-size:15px}
+.card .hidden{display:none;margin-top:10px;background:#fef9c3;padding:10px 12px;border-radius:12px;font-weight:600}.card.open .hidden{display:block}
+.big-message{background:#111827;color:#fff;border-radius:24px;padding:28px;text-align:center}
+.big-message h2{font-size:clamp(26px,5vw,38px);line-height:1.1}.big-message p{color:#d1d5db;margin:14px auto;max-width:640px;line-height:1.7}
+.footer{text-align:center;padding:24px 20px;color:#6b7280;font-size:13px;line-height:1.6}
+.footer button{background:#111827;color:#fff;border:0;padding:10px 16px;border-radius:999px;font-weight:700;cursor:pointer;margin-top:8px}
+.edit-bar{display:none;position:fixed;bottom:0;left:0;right:0;background:#facc15;padding:12px 16px;z-index:60;justify-content:center;gap:10px;flex-wrap:wrap}
+.edit-bar.show{display:flex}
+.edit-bar button{border:0;padding:10px 16px;border-radius:999px;font-weight:800;cursor:pointer}
+.edit-bar .save{background:#111827;color:#fff}.edit-bar .exit{background:#fff}
+.editable{outline:2px dashed #ea580c;outline-offset:4px;border-radius:8px}
+#overlay{position:fixed;inset:0;background:#111827;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;z-index:50;padding:20px}
+#overlay h1{font-size:clamp(38px,8vw,72px);line-height:.95}#overlay p{color:#d1d5db;margin:14px 0 22px;max-width:520px;line-height:1.6}
+canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:40}
+#editModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:80;align-items:center;justify-content:center;padding:20px}
+#editModal.show{display:flex}
+.modal-box{background:#fff;border-radius:20px;padding:24px;max-width:380px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.4)}
+.modal-box h3{font-size:22px;margin-bottom:6px}.modal-box p{color:#6b7280;font-size:14px;line-height:1.5;margin-bottom:14px}
+.modal-box input{width:100%;padding:13px 14px;border:2px solid #111827;border-radius:12px;font-size:16px;margin-bottom:10px}
+.modal-box .err{color:#dc2626;font-size:13px;font-weight:700;min-height:18px;margin-bottom:8px}
+#toast{display:none;position:fixed;bottom:70px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:12px 18px;border-radius:999px;font-size:14px;font-weight:700;z-index:90;max-width:90%;text-align:center}
+
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<div id="overlay"><div style="font-size:48px">🎁</div><h1>A SURPRISE<br>FOR YOU!</h1><p>From your seniors. Tap below, turn your volume up.</p><button class="btn btn-primary" onclick="reveal()" style="font-size:18px;padding:16px 28px">Tap To Reveal Surprise ✨</button><br><button onclick="askEdit()" style="margin-top:14px;background:transparent;color:#fff;border:1px solid #4b5563;padding:8px 14px;border-radius:999px;cursor:pointer;font-size:13px">🔒 Seniors Edit</button></div>
+
+<div class="topbar"><div class="logo">FROM SENIORS <span>•</span> TO JUNIORS</div><div style="display:flex;gap:8px;align-items:center"><div class="music-pill"><span>🎵 <b>Bandook 2</b></span><button id="playBtn" onclick="togglePlay()">▶ Play</button></div><button onclick="askEdit()" style="background:#fff;border:2px solid #111827;padding:8px 12px;border-radius:999px;font-weight:800;cursor:pointer;font-size:12px">⚙️ Seniors</button></div></div>
+
+<header class="hero">
+<span class="badge">Farewell Surprise • For All Juniors</span>
+<h1 id="mainTitle">You Thought<br>We'd Just <em>Leave?</em></h1>
+<p id="mainSub">Naah. We made you a whole website. Because someone has to carry the legacy of bunking, laughing, and last-minute assignments — and unfortunately, it's you now.</p>
+<div style="margin:22px 0 10px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+<button class="btn btn-primary" onclick="document.getElementById('wishes').scrollIntoView({behavior:'smooth'})">Read Our Wishes 👇</button>
+<button class="btn btn-ghost" onclick="document.getElementById('music').scrollIntoView({behavior:'smooth'})">🎵 Play Bandook 2</button>
+</div>
+<div class="music-box" id="music">
+<h3>🎵 Now Playing: Bandook 2</h3>
+<p>Upload the MP3 file you have and it will play on loop as background music.</p>
+<div class="music-row">
+<label class="file-label">📂 Upload Bandook 2 MP3 <input type="file" id="songFile" accept="audio/*" onchange="loadSong(this)"></label>
+<button class="btn btn-primary" onclick="togglePlay()" style="padding:11px 18px">▶ Play / ⏸ Pause</button>
+<span class="now-playing" id="songStatus">Status: <b>No file uploaded yet</b></span>
+</div>
+<div class="small">In this HTML version, the song plays on the device where you upload it. For the farewell, upload it once on the presentation laptop + speaker. Text edits you save are stored in this browser.</div>
+<audio id="audio" loop preload="auto"></audio>
+</div>
+</header>
+
+<main class="section" id="wishes">
+<h2 id="wishTitle">Our Wishes For You 😂</h2>
+<p>Tap any card to reveal the full roast... I mean, wish.</p>
+<div class="grid" id="wishGrid">
+<div class="card" onclick="this.classList.toggle('open')"><div class="emoji">📚</div><h3>1. May your attendance be...</h3><p>Always 75% — exactly. Not 74.9%. We know the pain.</p><div class="hidden">Pro tip: Make friends with the CR. That person is more powerful than any professor.</div></div>
+<div class="card" onclick="this.classList.toggle('open')"><div class="emoji">🍜</div><h3>2. Canteen Legacy</h3><p>Please continue ordering that one dish we always ordered and pretending it's healthy.</p><div class="hidden">If the canteen uncle still remembers your order, you're officially a senior now.</div></div>
+<div class="card" onclick="this.classList.toggle('open')"><div class="emoji">😴</div><h3>3. 8 AM Classes</h3><p>May your alarm actually work, and may your friend actually wake you up.</p><div class="hidden">We set 5 alarms. We woke up at 9. Tradition must continue.</div></div>
+<div class="card" onclick="this.classList.toggle('open')"><div class="emoji">💻</div><h3>4. Assignments</h3><p>May you find that one friend who does everything one night before submission.</p><div class="hidden">And may YOU become that friend for someone else. Circle of life.</div></div>
+<div class="card" onclick="this.classList.toggle('open')"><div class="emoji">🎉</div><h3>5. Fests & Fun</h3><p>Go to every fest. Dance like no faculty is watching (they are).</p><div class="hidden">Take photos. Lots of them. Future you will thank present you.</div></div>
+<div class="card" onclick="this.classList.toggle('open')"><div class="emoji">🏆</div><h3>6. Finally...</h3><p>You're going to do amazing things. Even if right now you can't find your ID card.</p><div class="hidden">Seriously — we're proud of you. Now go make this place even more fun than we left it. ❤️</div></div>
+</div>
+</main>
+
+<section class="section"><div class="big-message"><div style="font-size:40px">💛</div><h2 id="finalTitle">From Your Seniors,<br>With Love & A Little Drama</h2><p id="finalText">We came as strangers, we leave as family. And you — you were the best juniors we could have asked for. Annoying sometimes, but the best.</p><p><b>Don't forget us when you become seniors. It's your turn to make a website now.</b></p><button class="btn btn-primary" onclick="fireConfetti()">Blast Confetti Again 🎊</button></div></section>
+
+<footer class="footer">
+Made with love by your seniors • This is a real .html file - host it on Netlify Drop / GitHub Pages<br>
+<button onclick="askEdit()">🔒 Seniors Edit</button><br><span style="font-size:11px">If button doesn't respond, tap the ⚙️ Seniors button on the top bar</span>
+<div style="margin-top:8px">Juniors see view-only. Only seniors with the edit code can edit.</div>
+</footer>
+
+<div class="edit-bar" id="editBar">
+<span style="font-weight:800">✏️ EDIT MODE ON - Click any title / wish to edit</span>
+<button class="save" onclick="saveEdits()">💾 Save Edits</button>
+<button onclick="downloadUpdated()">⬇️ Download Updated HTML</button>
+<button class="exit" onclick="exitEdit()">Exit Edit</button>
+</div>
+
+
+<div id="editModal">
+  <div class="modal-box">
+    <div style="font-size:32px">🔒</div>
+    <h3>Seniors Only</h3>
+    <p>Enter the edit code to edit titles, wishes & upload song. Juniors are view-only.</p>
+    <input type="password" id="editCodeInput" placeholder="Enter edit code" autocomplete="off">
+    <div class="err" id="editErr"></div>
+    <button onclick="checkCode()" style="width:100%;background:#ea580c;color:#fff;border:0;padding:13px;border-radius:999px;font-weight:800;cursor:pointer;font-size:16px">Unlock Edit Mode</button>
+    <button onclick="closeModal()" style="width:100%;background:#fff;border:2px solid #111827;padding:11px;border-radius:999px;font-weight:700;cursor:pointer;margin-top:10px">Cancel</button>
+  </div>
+</div>
+<div id="toast"></div>
+<script>
+let audio=document.getElementById('audio'); let playBtn=document.getElementById('playBtn'); audio.volume=0.8;
+function loadSong(input){let f=input.files[0]; if(!f) return; audio.src=URL.createObjectURL(f); audio.play(); document.getElementById('songStatus').innerHTML='Status: <b>Playing: '+f.name+'</b>'; playBtn.textContent='⏸ Pause'; fireConfetti();}
+function togglePlay(){ if(!audio.src){ showToast('First tap Upload Bandook 2 MP3 and choose your MP3 file.'); document.getElementById('songFile').click(); return; } if(audio.paused){audio.play(); playBtn.textContent='⏸ Pause';} else {audio.pause(); playBtn.textContent='▶ Play';} }
+function reveal(){ document.getElementById('overlay').style.display='none'; fireConfetti(); if(audio.src) audio.play(); }
+function fireConfetti(){let c=document.getElementById('confetti');let ctx=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;let parts=[];let colors=['#facc15','#ea580c','#22c55e','#3b82f6','#ec4899','#fff'];for(let i=0;i<150;i++){parts.push({x:Math.random()*c.width,y:-20-Math.random()*200,w:8+Math.random()*8,h:10+Math.random()*10,color:colors[Math.floor(Math.random()*colors.length)],vy:2+Math.random()*4,vx:-2+Math.random()*4,r:Math.random()*Math.PI})}let frames=0;(function anim(){ctx.clearRect(0,0,c.width,c.height);parts.forEach(p=>{p.y+=p.vy;p.x+=p.vx;p.r+=0.05;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.r);ctx.fillStyle=p.color;ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);ctx.restore();});if(frames++<120) requestAnimationFrame(anim); else ctx.clearRect(0,0,c.width,c.height);})();}
+// --- Edit Mode ---
+let editIds=['mainTitle','mainSub','wishTitle','finalTitle','finalText'];
+function showToast(msg){let t=document.getElementById('toast'); t.textContent=msg; t.style.display='block'; setTimeout(()=>{t.style.display='none'},3000);}
+function askEdit(){
+  document.getElementById('editModal').classList.add('show');
+  document.getElementById('editErr').textContent='';
+  let inp=document.getElementById('editCodeInput'); inp.value=''; setTimeout(()=>inp.focus(),50);
+}
+function closeModal(){ document.getElementById('editModal').classList.remove('show'); }
+function checkCode(){
+  let code=document.getElementById('editCodeInput').value.trim();
+  if(code==='Explorians2026'){ closeModal(); enterEdit(); } else { document.getElementById('editErr').textContent='Wrong code. Juniors are view-only.'; }
+}
+document.getElementById('editCodeInput')?.addEventListener('keydown', function(e){ if(e.key==='Enter') checkCode(); });
+document.getElementById('editModal')?.addEventListener('click', function(e){ if(e.target.id==='editModal') closeModal(); });
+function enterEdit(){
+  document.getElementById('editBar').classList.add('show');
+  editIds.forEach(id=>{let el=document.getElementById(id); el.contentEditable=true; el.classList.add('editable');});
+  document.querySelectorAll('#wishGrid .card h3, #wishGrid .card p, #wishGrid .card .hidden').forEach(el=>{el.contentEditable=true; el.classList.add('editable');});
+  showToast('Edit mode ON - Click any title or wish to type, then Save Edits');
+}
+function saveEdits(){
+  let data={}; editIds.forEach(id=>{data[id]=document.getElementById(id).innerHTML});
+  data.wishGrid=document.getElementById('wishGrid').innerHTML;
+  localStorage.setItem('farewell_explorians_edits', JSON.stringify(data));
+  showToast('Saved! Now tap Download Updated HTML to host the edited version.');
+}
+function exitEdit(){
+  document.getElementById('editBar').classList.remove('show');
+  document.querySelectorAll('[contenteditable]').forEach(el=>{el.contentEditable=false; el.classList.remove('editable');});
+}
+function downloadUpdated(){
+  // bake current edits into a copy and download it
+  let clone=document.documentElement.cloneNode(true);
+  // remove edit bar show class
+  let html='<!DOCTYPE html>\n'+clone.outerHTML;
+  let blob=new Blob([html],{type:'text/html'}); let a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='farewell-explorians.html'; a.click();
+}
+(function loadSaved(){
+  try{let raw=localStorage.getItem('farewell_explorians_edits'); if(!raw) return; let data=JSON.parse(raw); editIds.forEach(id=>{if(data[id]) document.getElementById(id).innerHTML=data[id]}); if(data.wishGrid) document.getElementById('wishGrid').innerHTML=data.wishGrid;}catch(e){}
+})();
+</script>
+</body>
+</html>
